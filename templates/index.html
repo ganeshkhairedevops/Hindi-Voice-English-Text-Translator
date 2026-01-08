@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hindi Voice Translator</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+            padding-top: 60px;
+        }
+        .card {
+            background: white;
+            width: 480px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        .start {
+            background: green;
+            color: white;
+        }
+        .stop {
+            background: red;
+            color: white;
+        }
+        .status {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .result {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🎙️ Hindi Voice → English Translator</h2>
+
+    <form method="post">
+        <button class="start" name="action" value="start">▶ Start Recording</button>
+        <button class="stop" disabled>■ Stop Recording</button>
+    </form>
+
+    {% if status %}
+        <p class="status">{{ status }}</p>
+    {% endif %}
+
+    {% if hindi_text %}
+    <div class="result">
+        <h4>📝 Hindi Text</h4>
+        <p>{{ hindi_text }}</p>
+
+        <h4>🌍 English Translation</h4>
+        <p>{{ english_text }}</p>
+    </div>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

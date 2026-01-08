@@ -1,31 +1,56 @@
+from flask import Flask, render_template, request
 import speech_recognition as sr
 from deep_translator import GoogleTranslator
 
-def hindi_voice_to_english():
-    recognizer = sr.Recognizer()
+app = Flask(__name__)
 
-    with sr.Microphone() as source:
-        print("🎤 Please speak in Hindi...")
-        recognizer.adjust_for_ambient_noise(source, duration=1)
-        audio = recognizer.listen(source)
+@app.route("/", methods=["GET", "POST"])
+def index():
+    hindi_text = ""
+    english_text = ""
+    status = ""
+    error = ""
 
-    try:
-        # Speech to Hindi text
-        hindi_text = recognizer.recognize_google(audio, language="hi-IN")
-        print("\n📝 Hindi Text:")
-        print(hindi_text)
+    if request.method == "POST":
+        action = request.form.get("action")
+        recognizer = sr.Recognizer()
 
-        # Translate Hindi to English
-        english_text = GoogleTranslator(source='hi', target='en').translate(hindi_text)
-        print("\n🌍 English Translation:")
-        print(english_text)
+        if action == "start":
+            try:
+                status = "Recording... Speak in Hindi"
 
-    except sr.UnknownValueError:
-        print("❌ Could not understand audio")
-    except sr.RequestError:
-        print("❌ Speech Recognition service error")
-    except Exception as e:
-        print("❌ Error:", e)
+                with sr.Microphone() as source:
+                    recognizer.adjust_for_ambient_noise(source, duration=1)
+
+                    # Listen with timeout + phrase limit
+                    audio = recognizer.listen(
+                        source,
+                        timeout=10,
+                        phrase_time_limit=6
+                    )
+
+                hindi_text = recognizer.recognize_google(audio, language="hi-IN")
+                english_text = GoogleTranslator(
+                    source='hi',
+                    target='en'
+                ).translate(hindi_text)
+
+                status = "Recording Stopped"
+
+            except sr.WaitTimeoutError:
+                error = "No speech detected (timeout)"
+            except sr.UnknownValueError:
+                error = "Could not understand audio"
+            except Exception as e:
+                error = str(e)
+
+    return render_template(
+        "index.html",
+        hindi_text=hindi_text,
+        english_text=english_text,
+        status=status,
+        error=error
+    )
 
 if __name__ == "__main__":
-    hindi_voice_to_english()
+    app.run(debug=True)
